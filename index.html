@@ -1,27 +1,121 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11101b"><title>O Último Abraço</title>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111827"><title>DV RPG — Cidade Aberta</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:16px;display:grid;place-items:center;background:radial-gradient(circle at top,#49334d,#171522 55%,#0b0b12);color:#fff;font-family:system-ui,Arial}.game{width:min(740px,100%);background:#1c1a29;border:1px solid #ffffff25;border-radius:24px;overflow:hidden;box-shadow:0 20px 70px #0009}.top{padding:18px 22px;display:flex;justify-content:space-between;color:#ff9cbd;font-size:12px;letter-spacing:2px;font-weight:bold}.scene{height:235px;position:relative;overflow:hidden;background:linear-gradient(#9bb9ca,#f4c9b7 68%,#514454)}.scene.sunset{background:linear-gradient(#473c65,#d28e9d 70%,#4a3c50)}.scene.night{background:linear-gradient(#111b35,#47516d 70%,#2a293b)}.sun{position:absolute;right:15%;top:35px;width:85px;height:85px;border-radius:50%;background:#ffe4c2;box-shadow:0 0 45px #ffd5b888}.ground{position:absolute;bottom:-75px;left:-10%;width:120%;height:140px;border-radius:50% 50% 0 0;background:#303044}.person{position:absolute;bottom:28px;width:60px;height:125px;transition:.5s}.me{left:calc(50% - 88px)}.her{left:calc(50% + 25px)}.head{width:43px;height:46px;border-radius:50%;background:#bd866c;margin:auto;position:relative}.hair{position:absolute;top:-5px;left:-2px;width:47px;height:28px;border-radius:50% 50% 20% 20%;background:#34242a}.body{height:73px;background:#273c58;border-radius:18px 18px 4px 4px;margin-top:3px}.her .body{background:#2686b9}.hidden{opacity:0;transform:translateY(20px)}.caption{position:absolute;top:16px;left:15px;right:15px;text-align:center;text-shadow:0 2px 8px #0008;font-weight:700}main{padding:20px 22px}h1{margin:0;font-size:clamp(26px,6vw,36px)}h1 span{color:#ff8fb4}.sub{color:#c9bfce;font-size:13px;margin:4px 0 18px}.story{white-space:pre-line;line-height:1.75;min-height:125px;font-size:16px;color:#f7eff5}.choices{display:grid;gap:10px;margin-top:17px}button{font:inherit;color:white;background:#302d43;border:1px solid #ffffff26;border-radius:13px;padding:13px;text-align:left;cursor:pointer;transition:.2s}button:hover{border-color:#ff8fb4;transform:translateY(-2px)}button.primary{background:linear-gradient(100deg,#b84f7b,#73528f);border:0;text-align:center;font-weight:bold}.progress{height:4px;background:#ffffff20;margin:0 22px 14px}.bar{height:100%;background:linear-gradient(90deg,#ff8fb4,#8dcfff);width:0;transition:.3s}footer{padding:0 22px 18px;display:flex;justify-content:space-between;align-items:center;color:#c9bfce;font-size:12px}footer button{padding:7px 10px;font-size:12px}@media(max-width:500px){.scene{height:205px}main{padding:18px}.story{font-size:15px}}
-</style></head><body><div class="game">
-<div class="top"><span>HISTÓRIA INTERATIVA</span><span id="chapter">CAPÍTULO 1</span></div>
-<div class="scene" id="scene"><div class="sun"></div><div class="ground"></div><div class="caption" id="caption">Algumas histórias começam sem avisar.</div><div class="person me" id="me"><div class="head"><div class="hair"></div></div><div class="body"></div></div><div class="person her hidden" id="her"><div class="head"><div class="hair"></div></div><div class="body"></div></div></div>
-<main><h1>O <span>Último Abraço</span></h1><div class="sub">Uma história interativa inspirada nas lembranças que você compartilhou.</div><div class="story" id="story">Tem lembranças que parecem pequenas para o mundo, mas enormes para quem viveu. Esta é a minha história — e cada escolha muda a forma como eu vou contá-la.</div><div class="choices" id="choices"><button class="primary" onclick="startGame()">Começar a história</button></div></main>
-<div class="progress"><div class="bar" id="bar"></div></div><footer><span id="counter">Sua jornada começa aqui</span><span><button onclick="toggleSound()" id="sound">♫ Som: ligado</button> <button onclick="restart()">↻ Reiniciar</button></span></footer></div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:#fff;font-family:system-ui,Arial;touch-action:none}
+#game{position:relative;width:100%;height:100%;background:#18283a}canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.hud{position:absolute;inset:0;pointer-events:none}.top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.panel{background:#101827dd;border:1px solid #ffffff25;border-radius:12px;padding:9px 12px;box-shadow:0 5px 18px #0005}.brand{font-size:11px;letter-spacing:2px;color:#7dd3fc;font-weight:900}.stats{font-size:12px;color:#dbeafe;margin-top:3px}.quest{max-width:54%;font-size:12px;line-height:1.4}
+#questTitle{color:#fcd34d;font-weight:800}.bottom{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:10px}
+.controls{display:flex;gap:8px;align-items:end;pointer-events:auto}.dpad{display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px 42px;gap:4px}
+.ctrl{border:1px solid #ffffff35;background:#111c2ddd;color:white;border-radius:12px;font-size:20px;font-weight:bold;display:grid;place-items:center;user-select:none;touch-action:none;min-width:42px;min-height:42px}
+.ctrl:active{background:#2563eb}.actions{display:flex;flex-direction:column;gap:7px}.actions .ctrl{font-size:12px;padding:0 13px;min-width:78px}
+#dialog{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);width:min(580px,calc(100% - 24px));background:#101827f2;border:1px solid #ffffff40;border-radius:16px;padding:14px 16px;display:none;pointer-events:auto;box-shadow:0 12px 35px #0009}
+#speaker{color:#f9a8d4;font-weight:900;font-size:13px}#message{font-size:14px;line-height:1.5;margin:5px 0 10px}#dialog button{float:right;background:#2563eb;color:#fff;border:0;border-radius:9px;padding:7px 13px;font-weight:bold}
+#toast{position:absolute;top:90px;left:50%;transform:translateX(-50%);background:#111827e8;border:1px solid #ffffff33;padding:9px 14px;border-radius:20px;font-size:12px;display:none;white-space:nowrap}
+#map{position:absolute;right:12px;top:90px;width:112px;height:82px;border:1px solid #ffffff55;border-radius:9px;background:#0f172acc}
+#start{position:absolute;inset:0;background:linear-gradient(#101827d9,#101827ee),radial-gradient(circle at 50% 30%,#36506d,#101827);display:grid;place-items:center;padding:22px;text-align:center}
+.startbox{max-width:440px}.startbox h1{font-size:clamp(30px,8vw,52px);margin:0;color:#f9a8d4;line-height:1.05}.startbox p{color:#dbeafe;line-height:1.6}.startbox button{background:linear-gradient(100deg,#2563eb,#9333ea);border:0;border-radius:14px;color:white;padding:14px 25px;font-size:16px;font-weight:900}
+#help{font-size:12px;color:#bfdbfe;margin-top:14px}
+@media(min-width:800px){.dpad{opacity:.75}.bottom{left:22px;right:22px}.quest{max-width:350px}}
+</style></head>
+<body><div id="game"><canvas id="world"></canvas>
+<div class="hud">
+ <div class="top"><div class="panel"><div class="brand">DV RPG · CIDADE ABERTA</div><div class="stats">❤️ <span id="hp">100</span>　⭐ <span id="level">1</span>　🪙 <span id="coins">0</span></div></div>
+ <div class="panel quest"><div id="questTitle">MISSÃO 1 · UM NOVO DIA</div><div id="questText">Explore a cidade e encontre alguém para conversar.</div></div></div>
+ <canvas id="map" width="224" height="164"></canvas><div id="toast"></div>
+ <div id="dialog"><div id="speaker"></div><div id="message"></div><button onclick="closeDialog()">Continuar</button></div>
+ <div class="bottom"><div class="controls"><div class="dpad">
+ <div></div><button class="ctrl" data-dir="up">▲</button><div></div>
+ <button class="ctrl" data-dir="left">◀</button><button class="ctrl" data-dir="down">▼</button><button class="ctrl" data-dir="right">▶</button>
+ <div></div><div></div><div></div></div></div><div class="actions"><button class="ctrl" id="interact">FALAR / AÇÃO</button><button class="ctrl" id="run">CORRER: OFF</button></div></div>
+</div>
+<div id="start"><div class="startbox"><div class="brand">UMA AVENTURA EM MUNDO ABERTO</div><h1>O Último<br>Abraço</h1><p>Explore uma cidade cheia de lugares, pessoas e histórias. Complete missões, descubra segredos e escolha como viver sua aventura.</p><button onclick="begin()">COMEÇAR A AVENTURA</button><div id="help">Celular: use as setas e o botão FALAR / AÇÃO.<br>Computador: WASD ou setas · E para interagir · Shift para correr.</div></div></div>
+</div>
 <script>
-const $=id=>document.getElementById(id);let audio=null,soundOn=true;
-const scenes=[
-["CAPÍTULO 1 · O ENCONTRO","Algumas histórias começam sem avisar.","Eu lembro de quando conheci a Duda. Ela chegou à escola e, no intervalo, encontrei coragem para sentar perto dela.\n\nEu me apresentei. Ela disse que era Maria Eduarda, mas que eu podia chamar de Duda. O que faço depois?",[["Puxo assunto e tento conhecê-la melhor.",1],["Faço um elogio sincero ao sorriso dela.",2]],"school"],
-["CAPÍTULO 2 · A CONVERSA","Uma conversa pode mudar o dia inteiro.","A conversa aconteceu sem esforço. Falamos sobre várias coisas e, quando percebi, aquele dia já tinha se tornado especial. Eu queria que o tempo passasse mais devagar.",[["Guardo aquele dia como uma lembrança boa.",3],["Continuo conversando e deixo a amizade crescer.",3]],"school"],
-["CAPÍTULO 2 · UM SORRISO","Um detalhe ficou guardado na memória.","Eu elogiei o sorriso dela. Foi simples, mas ficou marcado em mim. Depois disso, continuamos conversando e descobrindo coisas um sobre o outro. Sem perceber, comecei a esperar pelos próximos momentos.",[["Deixo tudo acontecer no seu tempo.",3],["Demonstro que gosto da companhia dela.",3]],"school"],
-["CAPÍTULO 3 · A FESTA","Uma noite que eu não esqueci.","Na festa, ela estava com um vestido azul que parecia combinar com a noite. Lembro do cabelo, do olhar e da sensação de estar perto dela. Em certo momento, ela me chamou para conversar. O que faço?",[["Vou até ela e presto atenção em cada palavra.",4],["Respiro fundo e aproveito aquele momento especial.",4]],"sunset"],
-["CAPÍTULO 4 · O ABRAÇO","Há momentos que a memória guarda por inteiro.","Na despedida, veio o abraço. Ficamos de mãos dadas e nos beijamos. Naquele instante, ouvi palavras que nunca esqueci: “eu te amo”. Eu queria guardar aquele momento com cuidado, sem precisar apressar o futuro.",[["Abraço de volta e digo o quanto significa.",5],["Fico em silêncio por um instante, tentando guardar tudo.",5]],"sunset"],
-["CAPÍTULO 5 · A SAUDADE","A distância não apaga o que foi importante.","A despedida foi difícil. Nós dois estávamos emocionados, e fui embora levando aquela lembrança comigo. Hoje, a gente ainda conversa. Às vezes a saudade bate forte. O que escolho fazer agora?",[["Mando uma mensagem sincera, sem cobrar nada.",6],["Respeito o tempo dela e continuo cuidando da minha vida.",7]],"night"],
-["FINAL · UMA MENSAGEM","Coragem também é falar com sinceridade.","Eu escrevo: “Às vezes sinto muita saudade daquele dia e de estar perto de você. Gosto de conversar contigo e queria que você soubesse disso.” Não preciso controlar a resposta. O importante é ser verdadeiro e respeitar o que ela sente também.",[["Ver o epílogo",8]],"night"],
-["FINAL · SEGUIR COM CARINHO","Uma lembrança pode aquecer sem prender.","Eu decido guardar o que vivemos com carinho. Continuo meus dias, meus sonhos e minhas responsabilidades. Se nossos caminhos se encontrarem, quero que seja com sinceridade, respeito e tranquilidade. Sentir saudade não significa deixar de viver o presente.",[["Ver o epílogo",8]],"night"],
-["EPÍLOGO · O QUE FICA","Algumas lembranças continuam brilhando.","Eu não sei exatamente o que o futuro reserva para nós. Mas sei o que aquela história significou para mim.\n\nNão sinto saudade apenas daquele dia. Sinto saudade de como era estar perto dela. E, mesmo sem saber o final, posso escolher viver o presente com o coração sincero.",[["Chegar ao final",9]],"night"],
-["FIM · O ÚLTIMO ABRAÇO","O fim de um capítulo não precisa ser o fim da história.","FIM DESTA PARTE.\n\nObrigado por jogar. Esta história é inspirada nas lembranças que você compartilhou; as escolhas mostram diferentes maneiras de lidar com elas. O futuro continua aberto — e a sua vida também.",[["Jogar novamente",10]],"night"]];
-function tone(f=440,d=.14){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.025,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
-function render(n){if(n===10){restart();return}let s=scenes[n];$("chapter").textContent=s[0];$("caption").textContent=s[1];$("story").textContent=s[2];$("scene").className="scene "+s[4];$("her").classList.toggle("hidden",n<3);$("me").classList.toggle("hidden",n===9);$("bar").style.width=((n+1)/scenes.length*100)+"%";$("counter").textContent="Cena "+(n+1)+" de "+scenes.length;$("choices").innerHTML="";s[3].forEach(([label,next])=>{let b=document.createElement("button");b.textContent=label;if(s[3].length===1)b.className="primary";b.onclick=()=>{tone(600);render(next)};$("choices").appendChild(b)})}
-function startGame(){tone(520,.2);render(0)}function toggleSound(){soundOn=!soundOn;$("sound").textContent="♫ Som: "+(soundOn?"ligado":"desligado");if(soundOn)tone(520,.2)}
-function restart(){$("chapter").textContent="CAPÍTULO 1";$("caption").textContent="Algumas histórias começam sem avisar.";$("scene").className="scene";$("her").classList.add("hidden");$("me").classList.remove("hidden");$("story").textContent="Tem lembranças que parecem pequenas para o mundo, mas enormes para quem viveu. Esta é a minha história — e cada escolha muda a forma como eu vou contá-la.";$("choices").innerHTML='<button class="primary" onclick="startGame()">Começar a história</button>';$("bar").style.width="0";$("counter").textContent="Sua jornada começa aqui"}
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d'),map=document.getElementById('map'),mctx=map.getContext('2d');
+let W=innerWidth,H=innerHeight,cam={x:0,y:0},running=false,dialog=false,run=false,keys={},touch={},toastTimer=0;
+const world={w:2200,h:1700};
+const player={x:330,y:370,r:13,speed:2.45,hp:100,coins:0,xp:0,level:1,face:'down'};
+let mission=0,visited=new Set(),talked=new Set(),time=0;
+const roads=[{x:0,y:690,w:2200,h:125},{x:850,y:0,w:130,h:1700},{x:0,y:300,w:2200,h:95},{x:1450,y:0,w:110,h:1700}];
+const buildings=[
+{x:100,y:90,w:360,h:160,name:'ESCOLA',color:'#e6b96e',door:[280,250]},
+{x:570,y:80,w:210,h:175,name:'MERCADO',color:'#d58e79',door:[675,270]},
+{x:1100,y:90,w:280,h:170,name:'CASA',color:'#9ca9bd',door:[1220,270]},
+{x:1650,y:100,w:400,h:180,name:'GINÁSIO',color:'#8a9bd0',door:[1830,290]},
+{x:100,y:970,w:360,h:210,name:'LANCHONETE',color:'#db9d6b',door:[280,950]},
+{x:1080,y:1040,w:350,h:190,name:'BIBLIOTECA',color:'#b78bcb',door:[1250,1020]},
+{x:1700,y:1000,w:380,h:210,name:'CENTRO ESPORTIVO',color:'#72a7a0',door:[1880,980]}
+];
+const parks=[{x:1100,y:390,w:760,h:250},{x:300,y:1180,w:560,h:380}];
+const npcs=[
+{name:'Lucas',x:520,y:420,color:'#e7a56e',role:'amigo',lines:['E aí! A cidade é grande. Dá uma volta pelo parque, pela escola e pela praça.','Ouvi dizer que tem uma missão perto da quadra.']},
+{name:'Duda',x:1440,y:500,color:'#38a4d8',role:'duda',lines:['Oi! Que bom te encontrar por aqui. Como você está?','Também guardo com carinho as lembranças boas. Vamos aproveitar o dia e conversar sem pressa.','Gostei de conversar com você. A gente se fala!']},
+{name:'Treinador',x:1860,y:900,color:'#e5d18b',role:'coach',lines:['Olá, atleta! A quadra está aberta. Complete uma volta pelo centro esportivo e volte para falar comigo.','Boa! Missão concluída. Você ganhou experiência e moedas.']},
+{name:'Bibliotecária',x:1280,y:970,color:'#c6a2db',role:'librarian',lines:['Bem-vindo à biblioteca. Às vezes, uma boa história começa com uma lembrança.']},
+{name:'Vendedor',x:700,y:340,color:'#d98c75',role:'shop',lines:['Bem-vindo! Hoje temos um mapa da cidade por conta da casa. Continue explorando!']}
+];
+function resize(){W=innerWidth;H=innerHeight;canvas.width=W*devicePixelRatio;canvas.height=H*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}addEventListener('resize',resize);resize();
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x-cam.x,y-cam.y,w,h)}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x-cam.x,y-cam.y,r,0,Math.PI*2);ctx.fill()}
+function text(t,x,y,c='#fff',size=12){ctx.font='bold '+size+'px system-ui';ctx.textAlign='center';ctx.fillStyle='#172033';ctx.fillText(t,x-cam.x+1,y-cam.y+2);ctx.fillStyle=c;ctx.fillText(t,x-cam.x,y-cam.y)}
+function drawWorld(){
+ ctx.fillStyle='#477b55';ctx.fillRect(0,0,W,H);
+ // Grass pattern
+ for(let y=0;y<world.h;y+=80)for(let x=0;x<world.w;x+=90){if((x*3+y)%5===0)circle(x+20,y+30,2,'#5b8c5d')}
+ roads.forEach(r=>{rect(r.x,r.y,r.w,r.h,'#606a70');if(r.h>r.w){for(let y=r.y+20;y<r.y+r.h;y+=55)rect(r.x+r.w/2-2,y,4,25,'#d7cda6')}else{for(let x=r.x+20;x<r.x+r.w;x+=55)rect(x,r.y+r.h/2-2,25,4,'#d7cda6')}});
+ parks.forEach(p=>{rect(p.x,p.y,p.w,p.h,'#57905d');for(let i=0;i<18;i++){let x=p.x+35+(i*97%(p.w-60)),y=p.y+30+(i*67%(p.h-60));circle(x,y,19,'#286c48');circle(x-5,y-7,11,'#398553')}});
+ // paths and benches
+ rect(1130,500,690,18,'#cbb88e');rect(1460,420,18,200,'#cbb88e');
+ for(let i=0;i<5;i++){rect(1180+i*125,555,36,8,'#805b42');rect(1180+i*125,551,5,16,'#d6b58a')}
+ buildings.forEach(b=>{rect(b.x+8,b.y+10,b.w,b.h,'#273044');rect(b.x,b.y,b.w,b.h,b.color);rect(b.x,b.y,b.w,25,'#ffffff35');for(let xx=b.x+25;xx<b.x+b.w-20;xx+=65){rect(xx,b.y+48,34,32,'#91c5d9');rect(xx,b.y+48,34,4,'#e7f2f5')}rect(b.door[0]-16,b.door[1]-26,32,27,'#63483d');text(b.name,b.x+b.w/2,b.y-10,'#fff',13)});
+ // trees outside
+ for(let i=0;i<24;i++){let x=(i*173+40)%world.w,y=(i*251+180)%world.h;if(!buildings.some(b=>x>b.x-35&&x<b.x+b.w+35&&y>b.y-35&&y<b.y+b.h+35)&&!roads.some(r=>x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h))tree(x,y)}
+ // props
+ for(let i=0;i<9;i++){let x=180+i*220,y=875;rect(x,y,45,8,'#9a6c4a');rect(x+5,y+8,5,14,'#5d4638');rect(x+35,y+8,5,14,'#5d4638')}
+}
+function tree(x,y){circle(x,y+13,12,'#654832');circle(x,y,22,'#246443');circle(x-8,y-7,11,'#368252')}
+function person(x,y,color,isPlayer=false){circle(x,y+11,13,'#26313b');circle(x,y,12,'#bd876b');circle(x,y-8,12,isPlayer?'#30232a':color);rect(x-10,y+10,20,17,isPlayer?'#273f70':color);circle(x-4,y-1,1.5,'#222');circle(x+4,y-1,1.5,'#222');}
+function drawMini(){mctx.clearRect(0,0,224,164);mctx.fillStyle='#477b55';mctx.fillRect(0,0,224,164);mctx.fillStyle='#69737a';roads.forEach(r=>mctx.fillRect(r.x/world.w*224,r.y/world.h*164,r.w/world.w*224,r.h/world.h*164));mctx.fillStyle='#c6a36c';buildings.forEach(b=>mctx.fillRect(b.x/world.w*224,b.y/world.h*164,b.w/world.w*224,b.h/world.h*164));mctx.fillStyle='#f9a8d4';mctx.beginPath();mctx.arc(player.x/world.w*224,player.y/world.h*164,4,0,7);mctx.fill();mctx.fillStyle='#7dd3fc';npcs.forEach(n=>{mctx.beginPath();mctx.arc(n.x/world.w*224,n.y/world.h*164,2.5,0,7);mctx.fill()})}
+function update(){
+ if(!running||dialog)return;
+ let dx=0,dy=0;if(keys.ArrowUp||keys.w||touch.up)dy--;if(keys.ArrowDown||keys.s||touch.down)dy++;if(keys.ArrowLeft||keys.a||touch.left)dx--;if(keys.ArrowRight||keys.d||touch.right)dx++;
+ if(dx&&dy){dx*=.707;dy*=.707}let speed=player.speed*(run?1.65:1);let nx=player.x+dx*speed,ny=player.y+dy*speed;
+ if(dx||dy){player.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny}
+ player.x=Math.max(20,Math.min(world.w-20,player.x));player.y=Math.max(20,Math.min(world.h-20,player.y));
+ cam.x=Math.max(0,Math.min(world.w-W,player.x-W/2));cam.y=Math.max(0,Math.min(world.h-H,player.y-H/2));
+}
+function blocked(x,y){if(x<15||y<15||x>world.w-15||y>world.h-15)return true;return buildings.some(b=>x>b.x-14&&x<b.x+b.w+14&&y>b.y-14&&y<b.y+b.h+14)}
+function render(){
+ ctx.clearRect(0,0,W,H);drawWorld();
+ npcs.forEach(n=>{person(n.x,n.y,n.color);text(n.name,n.x,n.y-28,'#fff',11)});
+ person(player.x,player.y,'#273f70',true);text('VOCÊ',player.x,player.y-29,'#fde68a',10);
+ drawMini();
+}
+function loop(){update();render();requestAnimationFrame(loop)}loop();
+function say(name,msg){dialog=true;$('speaker').textContent=name;$('message').textContent=msg;$('dialog').style.display='block'}
+function closeDialog(){$('dialog').style.display='none';dialog=false}
+function notify(msg){let t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',2300)}
+function interact(){
+ if(dialog){closeDialog();return}
+ let near=npcs.map(n=>({...n,d:Math.hypot(n.x-player.x,n.y-player.y)})).filter(n=>n.d<58).sort((a,b)=>a.d-b.d)[0];
+ if(near){let idx=talked.has(near.role)?1:0;let line=near.lines[Math.min(idx,near.lines.length-1)];say(near.name,line);talked.add(near.role);
+  if(near.role==='duda'&&mission===0){mission=1;setQuest('MISSÃO 2 · PASSEIO PELA CIDADE','Explore o parque ao norte e visite a biblioteca.');player.xp+=20;notify('Missão atualizada! +20 XP')}
+  if(near.role==='coach'&&mission===2){say('Treinador','Mandou bem! Você completou o desafio. Recebeu 30 moedas e experiência.');player.coins+=30;player.xp+=50;mission=3;setQuest('MISSÃO CONCLUÍDA','Você explorou a cidade e conheceu novas pessoas. Continue livremente!');updateStats()}
+  return
+ }
+ let b=buildings.find(b=>Math.hypot(b.door[0]-player.x,b.door[1]-player.y)<55);
+ if(b){say(b.name,'Você está em frente a '+b.name.toLowerCase()+'. Este lugar faz parte da cidade. Explore os arredores e converse com os moradores.');return}
+ notify('Não há ninguém ou nada para interagir por perto.');
+}
+function setQuest(a,b){$('questTitle').textContent=a;$('questText').textContent=b}
+function updateStats(){$('hp').textContent=player.hp;$('coins').textContent=player.coins;$('level').textContent=player.level}
+function begin(){$('start').style.display='none';running=true;notify('Bem-vindo! Encontre a Duda no parque.');}
+addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')interact();if(e.key==='Shift'){run=true;$('run').textContent='CORRER: ON'}});
+addEventListener('keyup',e=>{keys[e.key]=false;if(e.key==='Shift'){run=false;$('run').textContent='CORRER: OFF'}});
+document.querySelectorAll('[data-dir]').forEach(b=>{let d=b.dataset.dir;const on=e=>{e.preventDefault();touch[d]=true},off=e=>{e.preventDefault();touch[d]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+$('interact').addEventListener('click',interact);$('run').addEventListener('click',()=>{run=!run;$('run').textContent='CORRER: '+(run?'ON':'OFF')});
 </script></body></html>
